@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wet phone charging timer</title>
+<style>
+:root{color-scheme:light dark}*{box-sizing:border-box}
+body{margin:0 auto;max-width:680px;padding:24px 18px;font:16px/1.55 system-ui,sans-serif;background:#fff;color:#1c2430}
+h1{font-size:1.6rem;margin:0 0 .3em}h2{font-size:1.1rem;margin:1.6em 0 .4em}label{display:block;font-weight:600;margin:14px 0 4px}
+input,select,textarea,button{font:inherit;color:inherit;background:transparent;border:1px solid #8a97a5;border-radius:6px;padding:9px 10px;max-width:100%}
+textarea{width:100%;min-height:150px}select option{color:#111}button{cursor:pointer;margin:4px 6px 4px 0}
+button.main{background:#1f5f8b;border-color:#1f5f8b;color:#fff}:focus-visible{outline:3px solid #f0a500;outline-offset:2px}
+.out{border:1px solid #c3ccd5;border-radius:8px;padding:12px 14px;margin:14px 0;white-space:pre-wrap;min-height:3em}
+table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #c3ccd5;padding:7px 6px;text-align:left}small{opacity:.8}a{color:#1f5f8b}
+@media(prefers-color-scheme:dark){body{background:#12181f;color:#e8edf2}a{color:#7cc0ee}}
+</style>
+</head>
+<body>
+<h1>Wet phone charging timer</h1>
+<p>Your phone says there is liquid in the charging port. This page keeps track of how long you have waited, even if you close it.</p>
+<p><button class="main" id="start">Unplugged, start waiting</button><button id="reset">Reset</button></p>
+<div class="out" id="out" role="status"></div>
+<h2>While you wait</h2>
+<ul><li>Unplug both ends of the cable.</li><li>Tap the phone gently against your hand, port facing down.</li><li>Leave it somewhere dry with moving air.</li>
+<li>No rice, hairdryer, compressed air, cotton buds or tissue in the port.</li></ul>
+<p><small>The times follow <a href="https://support.apple.com/en-us/102643">Apple's advice for iPhone</a>. Other makers may say something different, so check your own phone's help page. If the phone is hot, swollen, or will not turn on, do not charge it, and take it to a repair shop. Longer guide: <a href="https://waterejectorapp.com/how-to-get-water-out-of-charging-port/">getting water out of a charging port</a> on Water Ejector App, from the same maker.</small></p>
+<script>
+const KEY = "wet-phone-start", $ = id => document.getElementById(id);
+let start = null;
+try { start = +localStorage.getItem(KEY) || null; } catch {}
+function save() { try { start ? localStorage.setItem(KEY, start) : localStorage.removeItem(KEY); } catch {} }
+function message(min) {
+  if (min < 30) return `Wait ${Math.ceil(30 - min)} more minutes before you try charging.`;
+  if (min < 1440) return "You can try charging now. If the warning comes back, unplug and leave it longer. It can take up to a day.";
+  return "It has been a full day. If the warning still shows, try another cable, then ask the maker or a repair shop.";
+}
+function show() {
+  if (!start) { $("out").textContent = "Press the button when the cable is out."; return; }
+  const min = (Date.now() - start) / 60000, h = Math.floor(min / 60);
+  $("out").textContent = `Waiting: ${h ? h + " h " : ""}${Math.floor(min % 60)} min\n${message(min)}`;
+}
+$("start").onclick = () => { start = Date.now(); save(); show(); };
+$("reset").onclick = () => { start = null; save(); show(); };
+setInterval(show, 10000); show();
+</script>
+</body>
+</html>
